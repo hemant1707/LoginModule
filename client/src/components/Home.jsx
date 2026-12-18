@@ -1,15 +1,12 @@
-import { useLocation } from 'react-router-dom';
+import { useContext } from 'react';
+import { UserContext } from '../App';
 
 export default function Home() {
-	const location = useLocation();
-	const user = location.state?.user;
-
-	
-
+	const { user } = useContext(UserContext);
 	return (
 		<center>
-			<h1>Welcome, {user && user.name}!</h1>
-			<p>Email: {user && user.email}</p>
+			<h1>Welcome, {user.name}!</h1>
+			<p>Email: {user.email}</p>
 		</center>
 	);
 }

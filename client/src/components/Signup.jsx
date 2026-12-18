@@ -1,29 +1,16 @@
 import {useState} from 'react'
 import { Grid, Paper, TextField, Typography, Button, Link } from '@mui/material';
-import {useNavigate} from 'react-router-dom'
-import axios from "axios";
+import {useNavigate, Link as RouterLink} from 'react-router-dom'
+import api from '../api';
 
 export default function Signup() {
 	const [formData, setFormData]=useState({});
 	const navigate = useNavigate();
 	const handleSubmit = (e) => {
 		e.preventDefault();
-		axios.post("http://localhost:3001/signup",formData)
-		.then((res)=>{
-			console.log(res);
-			if(res.status == 200){
-				navigate("/login");
-			} 
-		})
-		.catch((err)=>{
-			let res = err.response;
-			if (res.status && res.status == 400) {
-				window.alert("User Already Exists!");
-			}else{
-				console.log(err);
-			} 
-		});
-		console.log('Form Data', formData);
+		api.post('/signup', formData)
+			.then(() => navigate('/login'))
+			.catch((err) => alert(err.response?.data?.error || 'Signup failed'));
 	}
 	const onChange = (e)=>{
 		const {name, value} = e.target;
@@ -31,7 +18,6 @@ export default function Signup() {
 			...preData,
 			[name]:value
 		}))
-		console.log('Form Data', formData);
 	}
 	const row = { display: "flex", marginTop: "2rem", width:'90%' };	
 	return (
@@ -53,7 +39,7 @@ export default function Signup() {
 						<TextField style={row} id="standard-basic" label="Password" variant="standard" type='password' name="password" onChange={onChange} required/>
 						<Button style={row} type="submit" variant="contained">Submit</Button>
 					</form>
-					<p>Already have an account?<Link href="/login"> Login</Link></p>
+					<p>Already have an account?<Link component={RouterLink} to="/login"> Login</Link></p>
 				</Paper>
 			</Grid>
 		</div>

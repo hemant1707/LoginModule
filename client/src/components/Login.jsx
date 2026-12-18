@@ -1,31 +1,22 @@
 import { useState, useContext } from 'react';
 import { Grid, Paper, TextField, Typography, Button, Link } from '@mui/material';
-import axios from "axios";
-import { useNavigate } from 'react-router-dom';
-import { SetIsloogedInContext } from '../App';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { UserContext } from '../App';
+import api from '../api';
 
 export default function Login() {
-	const setIsloogedIn = useContext(SetIsloogedInContext);
+	const { setUser } = useContext(UserContext);
 	const [formData, setFormData] = useState({ email: '', password: '' });
 	const navigate = useNavigate();
 
 	const handleLogin = (e) => {
 		e.preventDefault();
-		axios.post("http://localhost:3001/login", formData, { withCredentials: true })
-			.then(result => {
-				if (result.status === 200) {
-					axios.get('http://localhost:3001/user', { withCredentials: true })
-						.then(response => {
-							if (response.data.user) {
-								setIsloogedIn(true);
-								navigate("/home", { state: { user: response.data.user } });
-							}
-						});
-				} else {
-					alert("Login failed");
-				}
+		api.post('/login', formData)
+			.then((res) => {
+				setUser(res.data);
+				navigate('/home');
 			})
-			.catch(err => console.log(err));
+			.catch((err) => alert(err.response?.data?.error || 'Login failed'));
 	};
 
 	const onChange = (e) => {
@@ -57,7 +48,7 @@ export default function Login() {
 
 						<Button style={row} type="submit" variant="contained">Submit</Button>
 					</form>
-					<p>New User? <Link href="/signup"> Register</Link></p>
+					<p>New User? <Link component={RouterLink} to="/signup"> Register</Link></p>
 				</Paper>
 			</Grid>
 		</div>

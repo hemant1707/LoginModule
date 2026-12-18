@@ -1,44 +1,36 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-
 import Login from './components/Login'
-import Logout from './components/Logout'
 import Signup from './components/Signup'
 import Home from './components/Home'
 import NavBar from './components/NavBar'
 import { useState, useEffect, createContext } from 'react'
-import axios from 'axios';
+import api from './api'
 
-export const IsloogedInContext = createContext();
-export const SetIsloogedInContext = createContext();
+export const UserContext = createContext(null);
+
 function App() {
-  const [isloogedIn, setIsloogedIn] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    axios.get("http://localhost:3001/user", { withCredentials: true }).then((res) => {
-      if (res.data.user) {
-        setIsloogedIn(true);
-      } else {
-        setIsloogedIn(false);
-      }
-    }).catch((err) => {
-      console.log(err);
-      setIsloogedIn(false);
-    })
+    api.get('/user')
+      .then((res) => setUser(res.data.user || null))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
+  // wait for the session check so a logged-in refresh does not bounce through /login
+  if (loading) return null;
   return (
-    <>
-      <IsloogedInContext.Provider value={isloogedIn}>
-        <SetIsloogedInContext.Provider value={setIsloogedIn} >
-          <BrowserRouter>
-            <NavBar />
-            <Routes>
-              <Route path="/login" element={isloogedIn ? <Navigate to="/Home" /> : <Login />}></Route>
-              <Route path="/signup" element={isloogedIn ? <Navigate to="/Home" /> : <Signup />}></Route>
-              <Route path="/home" element={isloogedIn ? <Home /> : <Navigate to="/login" />}></Route>
-            </Routes>
-          </BrowserRouter>
-        </SetIsloogedInContext.Provider>
-      </IsloogedInContext.Provider>
-    </>
+    <UserContext.Provider value={{ user, setUser }}>
+      <BrowserRouter>
+        <NavBar />
+        <Routes>
+          <Route path="/login" element={user ? <Navigate to="/home" /> : <Login />} />
+          <Route path="/signup" element={user ? <Navigate to="/home" /> : <Signup />} />
+          <Route path="/home" element={user ? <Home /> : <Navigate to="/login" />} />
+          <Route path="*" element={<Navigate to={user ? '/home' : '/login'} />} />
+        </Routes>
+      </BrowserRouter>
+    </UserContext.Provider>
   )
 }
 
