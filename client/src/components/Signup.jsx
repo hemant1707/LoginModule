@@ -6,11 +6,14 @@ import api from '../api';
 export default function Signup() {
 	const [formData, setFormData]=useState({});
 	const navigate = useNavigate();
+	const [busy, setBusy] = useState(false);
 	const handleSubmit = (e) => {
 		e.preventDefault();
+		if (busy) return; // a double click would send the request twice
+		setBusy(true);
 		api.post('/signup', formData)
 			.then(() => navigate('/login'))
-			.catch((err) => alert(err.response?.data?.error || 'Signup failed'));
+			.catch((err) => { setBusy(false); alert(err.response?.data?.error || 'Signup failed'); });
 	}
 	const onChange = (e)=>{
 		const {name, value} = e.target;
@@ -37,7 +40,7 @@ export default function Signup() {
 						<TextField style={row} id="standard-basic" label="Name" variant="standard" name="name" onChange={onChange} required/>
 						<TextField style={row} id="standard-basic" label="Email" variant="standard" type='email' name="email" onChange={onChange} required/>
 						<TextField style={row} id="standard-basic" label="Password" variant="standard" type='password' name="password" onChange={onChange} required/>
-						<Button style={row} type="submit" variant="contained">Submit</Button>
+						<Button style={row} type="submit" variant="contained" disabled={busy}>Submit</Button>
 					</form>
 					<p>Already have an account?<Link component={RouterLink} to="/login"> Login</Link></p>
 				</Paper>

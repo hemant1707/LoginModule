@@ -8,15 +8,18 @@ export default function Login() {
 	const { setUser } = useContext(UserContext);
 	const [formData, setFormData] = useState({ email: '', password: '' });
 	const navigate = useNavigate();
+	const [busy, setBusy] = useState(false);
 
 	const handleLogin = (e) => {
 		e.preventDefault();
+		if (busy) return; // a double click would send the request twice
+		setBusy(true);
 		api.post('/login', formData)
 			.then((res) => {
 				setUser(res.data);
 				navigate('/home');
 			})
-			.catch((err) => alert(err.response?.data?.error || 'Login failed'));
+			.catch((err) => { setBusy(false); alert(err.response?.data?.error || 'Login failed'); });
 	};
 
 	const onChange = (e) => {
@@ -46,7 +49,7 @@ export default function Login() {
 						<TextField style={row} label="Email" variant="standard" type='email' name="email" onChange={onChange} required />
 						<TextField style={row} label="Password" variant="standard" type='password' name="password" onChange={onChange} required />
 
-						<Button style={row} type="submit" variant="contained">Submit</Button>
+						<Button style={row} type="submit" variant="contained" disabled={busy}>Submit</Button>
 					</form>
 					<p>New User? <Link component={RouterLink} to="/signup"> Register</Link></p>
 				</Paper>
